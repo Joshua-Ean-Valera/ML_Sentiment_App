@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Analysis Web App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #3e766e, #2d9d98);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+        }
+        
+        .input-section label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        #textInput {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        #textInput:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #495057;
+            border: 1px solid #dee2e6;
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+        
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .prediction {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .prediction h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .sentiment-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+        
+        .sentiment-positive { background: #d4edda; color: #155724; }
+        .sentiment-negative { background: #f8d7da; color: #721c24; }
+        .sentiment-neutral { background: #fff3cd; color: #856404; }
+        
+        .confidence {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .probabilities {
+            margin-top: 15px;
+        }
+        
+        .prob-bar {
+            margin: 8px 0;
+        }
+        
+        .prob-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+            font-size: 14px;
+        }
+        
+        .prob-progress {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .prob-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            transition: width 0.5s ease;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .examples {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e8f4f8;
+            border-radius: 8px;
+        }
+        
+        .examples h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .example-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        
+        .example-btn {
+            padding: 10px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .example-btn:hover {
+            background: #f0f8ff;
+            border-color: #2196F3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎭 Thesis ni Donn Mark at Ean Pogi</h1>
+            <p>Sumimbag kamo ta kaipuhan namo adi</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <label for="textInput">Enter text to analyze:</label>
+                <textarea 
+                    id="textInput" 
+                    placeholder="Pagbutang raw kamo sadi."
+                ></textarea>
+                
+                <div class="button-group">
+                    <button class="btn-primary" onclick="analyzeSentiment()">
+                        🔍 Testinga na
+                    </button>
+                    <button class="btn-secondary" onclick="clearResults()">
+                        🗑️ Eris
+                    </button>
+                </div>
+            </div>
+            
+            <div id="results" class="results"></div>
+            
+            <div class="examples">
+                <h3>💡 Try these examples:</h3>
+                <div class="example-buttons">
+                    </button>
+                    <button class="example-btn" onclick="setExample('magayon na ramrag kaninyo ngamin')">
+                        Rinconada Example 1
+                    </button>
+                    <button class="example-btn" onclick="setExample('igin na lalaki na a edad darwang taon pababa sadto betlehem sagkud manga kaaraning logar kadi.')">
+                        Rinconada Example 2
+                    </button>
+                    <button class="example-btn" onclick="setExample('piste kamo ngamin. magraan sana kamo.')">
+                        Rinconada Example 3
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setExample(text) {
+            document.getElementById('textInput').value = text;
+        }
+        
+        function clearResults() {
+            document.getElementById('textInput').value = '';
+            document.getElementById('results').classList.remove('show');
+        }
+        
+        function getSentimentBadgeClass(sentiment) {
+            const lower = sentiment.toLowerCase();
+            if (lower.includes('positive') || lower.includes('happy')) return 'sentiment-positive';
+            if (lower.includes('negative') || lower.includes('sad')) return 'sentiment-negative';
+            return 'sentiment-neutral';
+        }
+        
+        function analyzeSentiment() {
+            const text = document.getElementById('textInput').value.trim();
+            const resultsDiv = document.getElementById('results');
+            
+            if (!text) {
+                resultsDiv.innerHTML = '<div class="error">Please enter some text to analyze.</div>';
+                resultsDiv.classList.add('show');
+                return;
+            }
+            
+            // Show loading
+            resultsDiv.innerHTML = '<div class="loading">🔄 Analyzing sentiment...</div>';
+            resultsDiv.classList.add('show');
+            
+            // Make API call
+            fetch('/analyze', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ text: text })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    resultsDiv.innerHTML = `<div class="error">Error: ${data.error}</div>`;
+                } else {
+                    displayResults(data);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                resultsDiv.innerHTML = '<div class="error">Failed to analyze sentiment. Please try again.</div>';
+            });
+        }
+        
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results');
+            const badgeClass = getSentimentBadgeClass(data.prediction);
+            
+            // Create probability bars
+            let probBars = '';
+            for (const [label, prob] of Object.entries(data.probability_distribution)) {
+                const percentage = (prob * 100).toFixed(1);
+                probBars += `
+                    <div class="prob-bar">
+                        <div class="prob-label">
+                            <span>${label}</span>
+                            <span>${percentage}%</span>
+                        </div>
+                        <div class="prob-progress">
+                            <div class="prob-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            resultsDiv.innerHTML = `
+                <div class="prediction">
+                    <h3>📊 Analysis Results</h3>
+                    <p><strong>Text:</strong> "${data.text}"</p>
+                    <p>
+                        <span class="sentiment-badge ${badgeClass}">${data.prediction}</span>
+                        <span class="confidence">Confidence: ${(data.confidence * 100).toFixed(1)}%</span>
+                    </p>
+                    
+                    <div class="probabilities">
+                        <h4>Probability Distribution:</h4>
+                        ${probBars}
+                    </div>
+                    
+                    <p style="margin-top: 15px; font-size: 12px; color: #666;">
+                        Analysis completed at ${new Date(data.timestamp).toLocaleString()}
+                    </p>
+                </div>
+            `;
+        }
+        
+        // Allow Enter key to trigger analysis
+        document.getElementById('textInput').addEventListener('keydown', function(event) {
+            if (event.ctrlKey && event.key === 'Enter') {
+                analyzeSentiment();
+            }
+        });
+        
+        // Auto-focus on text input
+        document.getElementById('textInput').focus();
+    </script>
+</body>
+</html>
